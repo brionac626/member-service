@@ -1,0 +1,18 @@
+# Binaries
+bin/
+member-service
+migrate
+
+# Environment files (NEVER commit secrets)
+.env
+.env.local
+.env.*.local
+
+# Test & coverage
+coverage.out
+coverage.html
+
+# OS & IDE
+.DS_Store
+.idea/
+.vscode/
