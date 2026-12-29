@@ -55,7 +55,7 @@ func recordAudit(ctx context.Context, q *sqlc.Queries, meta RequestMeta, in audi
 		RequestID:     meta.RequestID,
 		IpAddress:     meta.IPAddress,
 		UserAgent:     meta.UserAgent,
-		Changes:       rawChanges,
+		Changes:       string(rawChanges),
 	})
 	if err != nil {
 		return fmt.Errorf("insert audit log (%s): %w", in.Action, err)
@@ -90,7 +90,7 @@ func toIdentityDTO(id sqlc.UserIdentity) UserIdentityDTO {
 func toAuditLogDTO(a sqlc.AuditLog) AuditLogDTO {
 	var changes map[string]any
 	if len(a.Changes) > 0 {
-		_ = json.Unmarshal(a.Changes, &changes)
+		_ = json.Unmarshal([]byte(a.Changes), &changes)
 	}
 	if changes == nil {
 		changes = map[string]any{}

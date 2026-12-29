@@ -50,7 +50,7 @@ INSERT INTO audit_logs (
     target_user_id, source_service, request_id, ip_address, user_agent, changes
 ) VALUES (
     $1, $2, $3, $4, $5, $6,
-    $7, $8, $9, $10, $11, $12
+    $7, $8, $9, $10, $11, $12::jsonb
 )
 RETURNING id, actor_type, actor_id, actor_role, action, resource_type, target_user_id, source_service, request_id, ip_address, user_agent, changes, created_at
 `
@@ -67,7 +67,7 @@ type InsertAuditLogParams struct {
 	RequestID     string      `json:"request_id"`
 	IpAddress     *netip.Addr `json:"ip_address"`
 	UserAgent     string      `json:"user_agent"`
-	Changes       []byte      `json:"changes"`
+	Changes       string      `json:"changes"`
 }
 
 func (q *Queries) InsertAuditLog(ctx context.Context, arg InsertAuditLogParams) (AuditLog, error) {

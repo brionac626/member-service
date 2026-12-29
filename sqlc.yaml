@@ -33,3 +33,5 @@ sql:
               import: "net/netip"
               type: "Addr"
               pointer: true
+          - db_type: "jsonb"
+            go_type: "string"

@@ -24,7 +24,7 @@ type AuditLog struct {
 	RequestID     string      `json:"request_id"`
 	IpAddress     *netip.Addr `json:"ip_address"`
 	UserAgent     string      `json:"user_agent"`
-	Changes       []byte      `json:"changes"`
+	Changes       string      `json:"changes"`
 	CreatedAt     time.Time   `json:"created_at"`
 }
 

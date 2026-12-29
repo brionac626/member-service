@@ -150,7 +150,7 @@ type testEnv struct {
 	issuer string
 }
 
-func setupTestEnv(t *testing.T) *testEnv {
+func setupTestEnv(t *testing.T, simpleProtocol bool) *testEnv {
 	t.Helper()
 
 	dsn := os.Getenv("TEST_DATABASE_URL")
@@ -159,7 +159,7 @@ func setupTestEnv(t *testing.T) *testEnv {
 	}
 
 	ctx := context.Background()
-	pool, err := db.NewPool(ctx, dsn, false)
+	pool, err := db.NewPool(ctx, dsn, simpleProtocol)
 	if err != nil {
 		t.Fatalf("connect test db: %v", err)
 	}
@@ -188,6 +188,7 @@ func setupTestEnv(t *testing.T) *testEnv {
 		AppEnv:               "test",
 		AppVersion:           "0.1.0-test",
 		DatabaseURL:          dsn,
+		DBSimpleProtocol:     simpleProtocol,
 		JWTIssuer:            "https://member-api.test",
 		JWTAudience:          "member-service",
 		JWTKeyID:             "kid-test-1",
@@ -311,7 +312,21 @@ func findCookie(resp *http.Response, name string) *http.Cookie {
 }
 
 func TestEndToEnd_MemberServiceFlow(t *testing.T) {
-	env := setupTestEnv(t)
+	for _, tc := range []struct {
+		name           string
+		simpleProtocol bool
+	}{
+		{name: "extended_protocol", simpleProtocol: false},
+		{name: "simple_protocol", simpleProtocol: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			runEndToEndMemberServiceFlow(t, tc.simpleProtocol)
+		})
+	}
+}
+
+func runEndToEndMemberServiceFlow(t *testing.T, simpleProtocol bool) {
+	env := setupTestEnv(t, simpleProtocol)
 
 	// 1. Health & JWKS discovery
 	resp := env.doJSON(http.MethodGet, "/health", "", nil, nil, nil)
@@ -640,11 +655,19 @@ func TestEndToEnd_MemberServiceFlow(t *testing.T) {
 	decodeBody(t, resp, &audits)
 
 	seenActions := make(map[string]bool)
+	var otpRequestedChanges map[string]any
 	for _, entry := range audits.Items {
 		seenActions[entry.Action] = true
 		if entry.SourceService != "integration-test" {
 			t.Fatalf("expected source_service=integration-test, got %q", entry.SourceService)
 		}
+		if entry.Action == "auth.otp.requested" {
+			otpRequestedChanges = entry.Changes
+		}
+	}
+
+	if emailMasked, ok := otpRequestedChanges["email_masked"].(string); !ok || emailMasked == "" {
+		t.Fatalf("expected non-empty email_masked string in auth.otp.requested changes, got %#v", otpRequestedChanges)
 	}
 
 	requiredActions := []string{

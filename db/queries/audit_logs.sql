@@ -4,7 +4,7 @@ INSERT INTO audit_logs (
     target_user_id, source_service, request_id, ip_address, user_agent, changes
 ) VALUES (
     $1, $2, $3, $4, $5, $6,
-    $7, $8, $9, $10, $11, $12
+    $7, $8, $9, $10, $11, sqlc.arg('changes')::jsonb
 )
 RETURNING *;
 
