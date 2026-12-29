@@ -51,7 +51,7 @@ func (s *Server) Router() http.Handler {
 	r.Use(loggingMiddleware(s.logger))
 
 	// System & Discovery (2 endpoints)
-	r.Get("/healthz", s.handleHealthz)
+	r.Get("/health", s.handleHealth)
 	r.Get("/.well-known/jwks.json", s.handleJWKS)
 
 	// API v1

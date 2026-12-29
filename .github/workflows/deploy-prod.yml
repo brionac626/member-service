@@ -119,5 +119,5 @@ jobs:
           SERVICE_URL: ${{ steps.deploy.outputs.url }}
         run: |
           set -euo pipefail
-          curl -fsSL --retry 5 --retry-delay 3 "${SERVICE_URL}/healthz" | jq -e '.status == "ok" and .database == "ok"'
+          curl -fsSL --retry 5 --retry-delay 3 "${SERVICE_URL}/health" | jq -e '.status == "ok" and .database == "ok"'
           curl -fsSL --retry 3 --retry-delay 2 "${SERVICE_URL}/.well-known/jwks.json" | jq -e '.keys | length > 0'

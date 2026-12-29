@@ -313,10 +313,10 @@ func findCookie(resp *http.Response, name string) *http.Cookie {
 func TestEndToEnd_MemberServiceFlow(t *testing.T) {
 	env := setupTestEnv(t)
 
-	// 1. Healthz & JWKS discovery
-	resp := env.doJSON(http.MethodGet, "/healthz", "", nil, nil, nil)
+	// 1. Health & JWKS discovery
+	resp := env.doJSON(http.MethodGet, "/health", "", nil, nil, nil)
 	if resp.StatusCode != http.StatusOK {
-		t.Fatalf("expected /healthz 200, got %d", resp.StatusCode)
+		t.Fatalf("expected /health 200, got %d", resp.StatusCode)
 	}
 	resp.Body.Close()
 

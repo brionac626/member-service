@@ -30,7 +30,7 @@ docker compose up --build
 驗證服務健康與 JWKS：
 
 ```bash
-curl http://localhost:8080/healthz
+curl http://localhost:8080/health
 curl http://localhost:8080/.well-known/jwks.json
 ```
 
